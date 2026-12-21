@@ -1,4 +1,4 @@
-name: Tạo nội dung video mỗi ngày
+name: Tạo video mỗi ngày
 
 on:
   schedule:
@@ -9,24 +9,41 @@ permissions:
   contents: write
 
 jobs:
-  tao-noi-dung:
+  tao-video:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Chạy agent
+      - name: Cài ffmpeg, font và giọng đọc
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install edge-tts
+      - name: Bước 1 - viết nội dung
         env:
           GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           CEREBRAS_API_KEYS: ${{ secrets.CEREBRAS_API_KEYS }}
           OPENROUTER_API_KEYS: ${{ secrets.OPENROUTER_API_KEYS }}
         run: python agent.py
-      - name: Lưu kết quả vào repo
+      - name: Bước 2 - dựng video (giọng đọc + phụ đề)
+        run: python video.py
+      - name: Lưu nội dung vào repo
         run: |
           git config user.name "video-agent"
           git config user.email "video-agent@users.noreply.github.com"
           git add output
           git diff --cached --quiet || git commit -m "Nội dung video $(date -u +%F)"
           git push
+      - name: Đưa video lên mục Releases để xem và tải trên điện thoại
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DAY=$(date -u +%F)
+          gh release create "video-$DAY" output/$DAY/*.mp4 output/$DAY/*.md \
+            --title "Video ngày $DAY (chờ duyệt)" \
+            --notes "5 video chờ duyệt. Mỗi video có file .md chứa caption và hashtag. Duyệt xong, nhắn Claude: đăng video số ..." \
+            --prerelease

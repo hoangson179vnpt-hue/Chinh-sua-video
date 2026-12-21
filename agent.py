@@ -31,8 +31,9 @@ def build_prompt():
     return (
         f"Shop: {SHOP}. Sản phẩm: {SAN_PHAM}.\n"
         f"Viết {SO_VIDEO} video dọc 9:16, dài khoảng 12-15 giây, theo thứ tự phong cách: {phong_cach}.\n"
-        "Mỗi video có hook 3 giây đầu khác nhau, lời thoại đọc được trong thời lượng đó, "
-        "phụ đề ngắn (mỗi dòng tối đa 8 từ), caption và 4-6 hashtag.\n"
+        "Mỗi video có hook 3 giây đầu khác nhau. 'loi_thoai' là TOÀN BỘ lời đọc của video, mở đầu bằng chính câu hook, "
+        "đọc xong trong khoảng 12-15 giây (khoảng 30-40 từ). 'phu_de' là lời thoại đó cắt thành các dòng ngắn "
+        "theo đúng thứ tự (mỗi dòng tối đa 8 từ). Thêm caption và 4-6 hashtag.\n"
         'Trả JSON dạng {"videos":[{"phong_cach":"","hook":"","loi_thoai":"","phu_de":["",""],'
         '"caption":"","hashtag":["#..."]}]}'
     )
