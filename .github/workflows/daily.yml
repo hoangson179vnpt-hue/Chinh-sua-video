@@ -1,0 +1,32 @@
+name: Tạo nội dung video mỗi ngày
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 01:00 UTC = 08:00 giờ Việt Nam
+  workflow_dispatch: {}    # bấm chạy tay trong tab Actions
+
+permissions:
+  contents: write
+
+jobs:
+  tao-noi-dung:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Chạy agent
+        env:
+          GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          CEREBRAS_API_KEYS: ${{ secrets.CEREBRAS_API_KEYS }}
+          OPENROUTER_API_KEYS: ${{ secrets.OPENROUTER_API_KEYS }}
+        run: python agent.py
+      - name: Lưu kết quả vào repo
+        run: |
+          git config user.name "video-agent"
+          git config user.email "video-agent@users.noreply.github.com"
+          git add output
+          git diff --cached --quiet || git commit -m "Nội dung video $(date -u +%F)"
+          git push
